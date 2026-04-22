@@ -25,30 +25,19 @@ resource "aws_subnet" "private_2" {
 # EKS 集群
 resource "aws_eks_cluster" "main" {
   name     = "multi-cloud-eks"
-  role_arn = aws_iam_role.eks_role.arn
+  role_arn = var.lab_eks_cluster_role_arn
   vpc_config {
     subnet_ids = [aws_subnet.private_1.id, aws_subnet.private_2.id]
   }
 }
 
 # IAM 角色（EKS 使用）
-resource "aws_iam_role" "eks_role" {
-  name = "eks-cluster-role"
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Action = "sts:AssumeRole"
-      Effect = "Allow"
-      Principal = { Service = "eks.amazonaws.com" }
-    }]
-  })
-}
 
 # 集群自动扩缩容
 resource "aws_eks_node_group" "main" {
   cluster_name    = aws_eks_cluster.main.name
   node_group_name = "worker-node"
-  node_role_arn   = aws_iam_role.eks_node_role.arn
+  node_role_arn   = var.lab_eks_cluster_role_arn
   subnet_ids      = [aws_subnet.private_1.id, aws_subnet.private_2.id]
   scaling_config {
     desired_size = 2
@@ -56,6 +45,8 @@ resource "aws_eks_node_group" "main" {
     max_size     = 4  # 自动扩容上限
   }
 }
+
+# IAM 角色（EKS Node Group 使用）
 
 # CloudWatch 日志
 resource "aws_cloudwatch_log_group" "eks_logs" {

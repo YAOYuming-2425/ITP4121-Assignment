@@ -1,3 +1,8 @@
+# LabEksClusterRole ARN for learner lab
+variable "lab_eks_cluster_role_arn" {
+	description = "The ARN of the LabEksClusterRole to use for EKS cluster and node group."
+	type        = string
+}
 # AWS 认证
 variable "aws_access_key" { type = string, sensitive = true }
 variable "aws_secret_key" { type = string, sensitive = true }
